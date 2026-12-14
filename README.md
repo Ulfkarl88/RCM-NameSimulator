@@ -15,7 +15,7 @@ you type a name and see, live:
 
 Everything is computed by RCM's own classifier code, compiled to WebAssembly.
 
-- RCM on Nexus Mods: https://www.nexusmods.com/profile/Ulfkarl?gameId=3174
+- RCM on Nexus Mods: https://www.nexusmods.com/mountandblade2bannerlord/mods/11507
 
 ## How to build and run
 
