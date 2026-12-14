@@ -1,6 +1,8 @@
 """
-Genera Sim/RcmFromDamagepatch.cs copiando TAL CUAL funciones de
-RealisticCombatMod/Patches/Damagepatch.cs (solo lectura: el mod no se toca).
+Sincroniza la web con el mod (el mod solo se LEE, nunca se toca):
+  - RcmMod/: copia de Materialclassifier.cs, Armortypes.cs, Rcmconfig.cs
+  - Sim/RcmFromDamagepatch.cs: funciones copiadas TAL CUAL de Patches/Damagepatch.cs
+  - Sim/RcmKeywords.cs: palabras clave del clasificador para el buscador
 
 Uso (desde la carpeta RCM-NameSimulator):  python Tools/sync_from_mod.py
 Ejecutalo cada vez que cambies estas reglas en el mod.
@@ -13,6 +15,9 @@ SRC = os.path.join(ROOT, "..", "RealisticCombatMod", "Patches", "Damagepatch.cs"
 OUT = os.path.join(ROOT, "Sim", "RcmFromDamagepatch.cs")
 CLASSIFIER = os.path.join(ROOT, "..", "RealisticCombatMod", "Materialclassifier.cs")
 OUT_WORDS = os.path.join(ROOT, "Sim", "RcmKeywords.cs")
+MOD = os.path.join(ROOT, "..", "RealisticCombatMod")
+VENDOR_DIR = os.path.join(ROOT, "RcmMod")
+VENDOR_FILES = ["Materialclassifier.cs", "Armortypes.cs", "Rcmconfig.cs"]
 
 # Funciones que usa la web (tooltip + dibujo de zonas)
 MEMBERS = [
@@ -86,6 +91,18 @@ def main():
         f.write("\n".join(header + body + footer))
     print(f"OK: {len(MEMBERS)} funciones copiadas a {os.path.relpath(OUT, ROOT)}")
     write_keywords()
+    copy_classifier()
+
+
+def copy_classifier():
+    """Copia exacta (bytes) de los 3 archivos del clasificador."""
+    os.makedirs(VENDOR_DIR, exist_ok=True)
+    for name in VENDOR_FILES:
+        with open(os.path.join(MOD, name), "rb") as f:
+            data = f.read()
+        with open(os.path.join(VENDOR_DIR, name), "wb") as f:
+            f.write(data)
+    print(f"OK: {len(VENDOR_FILES)} archivos del clasificador copiados a RcmMod/")
 
 
 def write_keywords():

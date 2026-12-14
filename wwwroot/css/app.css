@@ -233,3 +233,6 @@ footer { max-width: 1200px; margin: 0 auto; padding: 8px 20px 32px; color: var(-
 .goal-head { font-size: 0.9em; margin-bottom: 4px; color: var(--muted); }
 .goal-head b { color: var(--text); }
 .goal .chip { font-size: 0.85em; padding: 2px 10px; }
+
+footer .credit { color: var(--text); margin: 0 0 6px; }
+footer a { color: var(--gold); }

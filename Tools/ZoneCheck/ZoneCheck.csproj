@@ -9,9 +9,9 @@
     <NoWarn>CS0436</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\..\..\RealisticCombatMod\Materialclassifier.cs" Link="Linked\Materialclassifier.cs" />
-    <Compile Include="..\..\..\RealisticCombatMod\Armortypes.cs" Link="Linked\Armortypes.cs" />
-    <Compile Include="..\..\..\RealisticCombatMod\Rcmconfig.cs" Link="Linked\Rcmconfig.cs" />
+    <Compile Include="..\..\RcmMod\Materialclassifier.cs" Link="Linked\Materialclassifier.cs" />
+    <Compile Include="..\..\RcmMod\Armortypes.cs" Link="Linked\Armortypes.cs" />
+    <Compile Include="..\..\RcmMod\Rcmconfig.cs" Link="Linked\Rcmconfig.cs" />
     <Compile Include="..\..\Stubs\TaleWorldsStubs.cs" Link="Linked\TaleWorldsStubs.cs" />
     <Compile Include="..\..\Sim\*.cs" Link="Linked\%(Filename).cs" />
   </ItemGroup>

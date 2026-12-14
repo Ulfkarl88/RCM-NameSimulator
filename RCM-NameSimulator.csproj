@@ -18,12 +18,7 @@
     <None Remove="Tools\**" />
   </ItemGroup>
 
-  <!-- Codigo del mod, SOLO LECTURA: se compila desde su carpeta, nunca se modifica.
-       Asi la pagina usa exactamente el mismo clasificador que el juego. -->
-  <ItemGroup>
-    <Compile Include="..\RealisticCombatMod\Materialclassifier.cs" Link="RcmLinked\Materialclassifier.cs" />
-    <Compile Include="..\RealisticCombatMod\Armortypes.cs" Link="RcmLinked\Armortypes.cs" />
-    <Compile Include="..\RealisticCombatMod\Rcmconfig.cs" Link="RcmLinked\Rcmconfig.cs" />
-  </ItemGroup>
+  <!-- RcmMod/ = copia exacta de 3 archivos del mod (clasificador), hecha por
+       Tools/sync_from_mod.py. No editar aqui: se sobrescriben al sincronizar. -->
 
 </Project>
