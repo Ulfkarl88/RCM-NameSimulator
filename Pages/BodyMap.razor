@@ -3,7 +3,7 @@
 
 @* Figura de frente y de espaldas. Cada zona se pinta con el material que la protege
    en combate; carne = rayado rojo. Clic en una zona para ver el detalle. *@
-<svg class="bodymap" viewBox="0 0 440 410" xmlns="http://www.w3.org/2000/svg">
+<svg class="bodymap" viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg">
     <defs>
         @foreach (var m in Enum.GetValues<RealArmorMaterial>())
         {
@@ -30,7 +30,7 @@
         }
     </defs>
 
-    <text x="100" y="404" class="bm-caption">FRONT</text>
+    <text x="100" y="413" class="bm-caption">FRONT</text>
     <g>
         @Part("head", "M74,40 a26,32 0 1,0 52,0 a26,32 0 1,0 -52,0")
         @Part("face", "M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0", flesh: true)
@@ -58,7 +58,7 @@
         @Part("foot", "M99,388 a13,7 0 1,0 26,0 a13,7 0 1,0 -26,0")
     </g>
 
-    <text x="340" y="404" class="bm-caption">BACK</text>
+    <text x="340" y="413" class="bm-caption">BACK</text>
     <g transform="translate(240,0)">
         @Part("head", "M74,40 a26,32 0 1,0 52,0 a26,32 0 1,0 -52,0")
         @Part("nape", "M90,70 h20 v20 h-20 z")
