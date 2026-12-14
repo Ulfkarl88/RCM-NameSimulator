@@ -1,0 +1,59 @@
+@using RcmSim
+@using TaleWorlds.Core
+
+<div class="slot @(Slot.Worn ? "" : "off")">
+    <label class="check slot-head">
+        <input type="checkbox" checked="@Slot.Worn" @onchange="e => { Slot.Worn = (bool)e.Value; Changed(); }" />
+        <b>@Slot.Title</b>
+    </label>
+    @if (Slot.Worn)
+    {
+        <input class="slot-name" value="@Slot.Item.Name" @oninput="e => { Slot.Item.Name = (string)e.Value; Changed(); }" placeholder="Name" />
+        <div class="slot-row">
+            <input value="@Slot.Item.Id" @oninput="e => { Slot.Item.Id = (string)e.Value; Changed(); }" placeholder="id" spellcheck="false" />
+            <select value="@Slot.Item.Material" @onchange="e => { Slot.Item.Material = Enum.Parse<ArmorComponent.ArmorMaterialTypes>((string)e.Value); Changed(); }">
+                @foreach (var m in Enum.GetValues<ArmorComponent.ArmorMaterialTypes>())
+                {
+                    <option value="@m">@m</option>
+                }
+            </select>
+        </div>
+        @if (Slot.Item.Type == ItemObject.ItemTypeEnum.HandArmor)
+        {
+            <label class="check"><input type="checkbox" checked="@Slot.Item.CoversHands" @onchange="e => { Slot.Item.CoversHands = (bool)e.Value; Changed(); }" /> covers_hands="true"</label>
+        }
+        <details>
+            <summary>Paste XML / armor values</summary>
+            <textarea rows="4" spellcheck="false" @bind="xml" placeholder="<Item ... Type=&quot;@Slot.Item.Type&quot;> ..."></textarea>
+            <button class="btn" @onclick="ReadXml">Read XML</button>
+            @if (error != null) { <p class="error">@error</p> }
+            <div class="nums">
+                <label>body_armor <input type="number" value="@Slot.Item.BodyArmor" @onchange="e => { Slot.Item.BodyArmor = ToInt(e.Value); Changed(); }" /></label>
+                <label>arm_armor <input type="number" value="@Slot.Item.ArmArmor" @onchange="e => { Slot.Item.ArmArmor = ToInt(e.Value); Changed(); }" /></label>
+            </div>
+        </details>
+    }
+</div>
+
+@code {
+    [Parameter] public KitSlot Slot { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    private string xml, error;
+
+    private void Changed() => OnChanged.InvokeAsync();
+    private static int ToInt(object v) => int.TryParse(v as string, out int i) ? i : 0;
+
+    private void ReadXml()
+    {
+        var parsed = Simulator.ParseItemXml(xml ?? "", out error);
+        if (parsed == null) return;
+        if (parsed.Type != Slot.Item.Type)
+        {
+            error = $"This item is {parsed.Type}, not {Slot.Item.Type}.";
+            return;
+        }
+        Slot.Item = parsed;
+        Slot.Worn = true;
+        Changed();
+    }
+}

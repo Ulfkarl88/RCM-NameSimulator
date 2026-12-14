@@ -1,0 +1,70 @@
+@using RCM
+@using RcmSim
+@inject KitState Kit
+
+<main class="grid kit">
+    <section class="panel">
+        <h2>Your kit</h2>
+        <p class="note">Each slot is classified by its name, exactly like in game. Untick a slot to take it off.</p>
+        @foreach (var s in Kit.Slots)
+        {
+            <SlotEditor Slot="s" OnChanged="StateHasChanged" />
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Body map</h2>
+        <p class="note">What protects each zone in combat. Click a zone for details. Hatched red = flesh.</p>
+        <BodyMap Data="zones" Selected="@selected" OnSelect="id => selected = id"
+                 FaceHelm="faceHelm" FaceBevor="faceBevor" HelmMaterial="set.Head.Material" BevorMaterial="set.Cape.Material" />
+
+        @if (selected != null && zones.TryGetValue(selected, out var z))
+        {
+            <div class="effect zone-info">
+                <b>@z.Label</b>: @Zones.Mat(z.Material) @(z.Armor > 0 ? z.Armor.ToString("F0") : "")
+                @if (z.Note != null) { <p>@z.Note</p> }
+            </div>
+        }
+        <p class="note">Face shape is a sketch: RCM stores only how much of the face is covered (%), not which plate covers it.</p>
+
+        <h3>All zones</h3>
+        <table class="facts">
+            @foreach (var id in Order)
+            {
+                var zz = zones[id];
+                <tr class="@(selected == id ? "rowsel" : "")" @onclick="() => selected = id">
+                    <td>@zz.Label</td>
+                    <td><span class="swatch" style="background:@BodyMap.Color(zz.Material)"></span>@Zones.Mat(zz.Material)</td>
+                    <td>@(zz.Armor > 0 ? zz.Armor.ToString("F0") : "—")</td>
+                </tr>
+            }
+        </table>
+    </section>
+</main>
+
+@code {
+    private static readonly string[] Order =
+    {
+        "head", "face", "neck", "nape", "upperback", "shoulder", "armpit", "chest", "belly", "back", "lowerback",
+        "upperarm", "forearm", "hand", "thigh", "calf", "foot"
+    };
+
+    private string selected = "upperarm";
+    private MaterialClassifier.AgentArmorSet set;
+    private Dictionary<string, Zone> zones = new();
+    private float faceHelm, faceBevor;
+
+    protected override void OnInitialized() => Kit.Changed += OnKitChanged;
+    private void OnKitChanged() => InvokeAsync(StateHasChanged);
+
+    protected override bool ShouldRender()
+    {
+        set = Kit.BuildSet();
+        zones = Zones.Compute(set);
+        faceHelm = Zones.FaceFromHelmet;
+        faceBevor = Zones.FaceFromBevor;
+        return true;
+    }
+
+    protected override void OnParametersSet() => ShouldRender();
+}

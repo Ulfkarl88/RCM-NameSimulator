@@ -2,6 +2,7 @@
 @using RcmSim
 @using TaleWorlds.Core
 @inject IJSRuntime JS
+@inject KitState Kit
 
 <PageTitle>RCM Item Name Simulator</PageTitle>
 
@@ -14,7 +15,16 @@
     </p>
 </header>
 
-<main class="grid">
+<nav class="tabs">
+    <button class="tab @(Kit.Tab == "name" ? "on" : "")" @onclick='() => Kit.Tab = "name"'>Name an item</button>
+    <button class="tab @(Kit.Tab == "kit" ? "on" : "")" @onclick='() => Kit.Tab = "kit"'>Body map (full kit)</button>
+</nav>
+
+<div style="@(Kit.Tab == "kit" ? "" : "display:none")">
+    <KitPage />
+</div>
+
+<main class="grid" style="@(Kit.Tab == "name" ? "" : "display:none")">
     <section class="panel">
         <h2>1. The item</h2>
 
@@ -149,6 +159,11 @@
             </ul>
         }
 
+        @if (Kit.SlotFor(input.Type) != null)
+        {
+            <button class="btn" @onclick="TryOnKit">See it on the body map →</button>
+        }
+
         <h3>Combat details (proposed name)</h3>
         <p class="note">Values the combat uses that the tooltip does not show.</p>
         <table class="facts">
@@ -232,6 +247,15 @@
         input = parsed;
         currentName = parsed.Name;
         selected = -1;
+    }
+
+    private void TryOnKit()
+    {
+        var slot = Kit.SlotFor(input.Type);
+        slot.Item = input.Clone();
+        slot.Worn = true;
+        Kit.Tab = "kit";
+        Kit.NotifyChanged();
     }
 
     private async Task CopyXslt()

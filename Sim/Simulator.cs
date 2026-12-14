@@ -180,9 +180,9 @@ namespace RcmSim
 
             float pen = dt switch
             {
-                DamageTypes.Cut => RcmPenCopy.GetCutPen(p.Material),
-                DamageTypes.Pierce => RcmPenCopy.GetPiercePen(p.Material),
-                _ => RcmPenCopy.GetBluntPen(p.Material)
+                DamageTypes.Cut => RcmFromDamagepatch.GetCutPen(p.Material),
+                DamageTypes.Pierce => RcmFromDamagepatch.GetPiercePen(p.Material),
+                _ => RcmFromDamagepatch.GetBluntPen(p.Material)
             };
             float armorEfficiency = Math.Min(armor / (armor + 20f), 0.85f);
             if (dt == DamageTypes.Blunt && input.Type == ItemObject.ItemTypeEnum.HeadArmor)

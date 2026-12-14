@@ -1,0 +1,158 @@
+@using RCM
+@using RcmSim
+
+@* Figura de frente y de espaldas. Cada zona se pinta con el material que la protege
+   en combate; carne = rayado rojo. Clic en una zona para ver el detalle. *@
+<svg class="bodymap" viewBox="0 0 440 410" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        @foreach (var m in Enum.GetValues<RealArmorMaterial>())
+        {
+            <pattern id="pat-@m" width="8" height="8" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="@Color(m)" />
+                @if (m == RealArmorMaterial.None)
+                {
+                    <path d="M0,8 L8,0" stroke="#a5523f" stroke-width="2" />
+                }
+                else if (m == RealArmorMaterial.Mail || m == RealArmorMaterial.MailPadded)
+                {
+                    <circle cx="2" cy="2" r="1.6" fill="none" stroke="#5c646b" stroke-width="0.8" />
+                    <circle cx="6" cy="6" r="1.6" fill="none" stroke="#5c646b" stroke-width="0.8" />
+                }
+                else if (m == RealArmorMaterial.Lamellar || m == RealArmorMaterial.Scale)
+                {
+                    <path d="M0,4 H8 M4,0 V4 M0,4 V8" stroke="#6e4f1c" stroke-width="0.8" />
+                }
+                else if (m == RealArmorMaterial.Gambeson)
+                {
+                    <path d="M0,4 H8" stroke="#a48c56" stroke-width="1" />
+                }
+            </pattern>
+        }
+    </defs>
+
+    <text x="100" y="404" class="bm-caption">FRONT</text>
+    <g>
+        @Part("head", "M74,40 a26,32 0 1,0 52,0 a26,32 0 1,0 -52,0")
+        @Part("face", "M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0", flesh: true)
+        @FaceOverlay()
+        @Part("neck", "M90,70 h20 v20 h-20 z")
+        @Part("chest", "M76,90 L124,90 L122,158 L78,158 Z")
+        @Part("belly", "M78,158 L122,158 L120,205 L80,205 Z")
+        @Part("upperarm", "M50,108 L68,112 L64,168 L47,166 Z")
+        @Part("upperarm", "M150,108 L132,112 L136,168 L153,166 Z")
+        @Part("shoulder", "M51,100 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0")
+        @Part("shoulder", "M119,100 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0")
+        @Part("armpit", "M75,122 a4,10 0 1,0 8,0 a4,10 0 1,0 -8,0")
+        @Part("armpit", "M117,122 a4,10 0 1,0 8,0 a4,10 0 1,0 -8,0")
+        @Part("forearm", "M47,170 L64,172 L60,228 L46,226 Z")
+        @Part("forearm", "M153,170 L136,172 L140,228 L154,226 Z")
+        @Part("hand", "M43,242 a9,13 0 1,0 18,0 a9,13 0 1,0 -18,0")
+        @Part("hand", "M139,242 a9,13 0 1,0 18,0 a9,13 0 1,0 -18,0")
+        @Part("thigh", "M80,208 L99,208 L97,292 L82,292 Z")
+        @Part("thigh", "M101,208 L120,208 L118,292 L103,292 Z")
+        @Part("calf", "M82,296 L97,296 L95,378 L84,378 Z")
+        @Part("calf", "M103,296 L118,296 L116,378 L105,378 Z")
+        @Part("foot", "M75,388 a13,7 0 1,0 26,0 a13,7 0 1,0 -26,0")
+        @Part("foot", "M99,388 a13,7 0 1,0 26,0 a13,7 0 1,0 -26,0")
+    </g>
+
+    <text x="340" y="404" class="bm-caption">BACK</text>
+    <g transform="translate(240,0)">
+        @Part("head", "M74,40 a26,32 0 1,0 52,0 a26,32 0 1,0 -52,0")
+        @Part("nape", "M90,70 h20 v20 h-20 z")
+        @Part("upperback", "M76,90 L124,90 L123,115 L77,115 Z")
+        @Part("back", "M77,115 L123,115 L122,158 L78,158 Z")
+        @Part("lowerback", "M78,158 L122,158 L120,205 L80,205 Z")
+        @Part("upperarm", "M50,108 L68,112 L64,168 L47,166 Z")
+        @Part("upperarm", "M150,108 L132,112 L136,168 L153,166 Z")
+        @Part("shoulder", "M51,100 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0")
+        @Part("shoulder", "M119,100 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0")
+        @Part("forearm", "M47,170 L64,172 L60,228 L46,226 Z")
+        @Part("forearm", "M153,170 L136,172 L140,228 L154,226 Z")
+        @Part("hand", "M43,242 a9,13 0 1,0 18,0 a9,13 0 1,0 -18,0")
+        @Part("hand", "M139,242 a9,13 0 1,0 18,0 a9,13 0 1,0 -18,0")
+        @Part("thigh", "M80,208 L99,208 L97,292 L82,292 Z")
+        @Part("thigh", "M101,208 L120,208 L118,292 L103,292 Z")
+        @Part("calf", "M82,296 L97,296 L95,378 L84,378 Z")
+        @Part("calf", "M103,296 L118,296 L116,378 L105,378 Z")
+        @Part("foot", "M75,388 a13,7 0 1,0 26,0 a13,7 0 1,0 -26,0")
+        @Part("foot", "M99,388 a13,7 0 1,0 26,0 a13,7 0 1,0 -26,0")
+    </g>
+</svg>
+
+<div class="legend">
+    @foreach (var m in Enum.GetValues<RealArmorMaterial>())
+    {
+        <span class="lg"><svg width="16" height="16"><rect width="16" height="16" fill="url(#pat-@m)" stroke="#000" /></svg>@Zones.Mat(m)</span>
+    }
+</div>
+
+@code {
+    [Parameter] public Dictionary<string, Zone> Data { get; set; }
+    [Parameter] public string Selected { get; set; }
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+    [Parameter] public float FaceHelm { get; set; }
+    [Parameter] public float FaceBevor { get; set; }
+    [Parameter] public RealArmorMaterial HelmMaterial { get; set; }
+    [Parameter] public RealArmorMaterial BevorMaterial { get; set; }
+
+    private RenderFragment Part(string id, string d, bool flesh = false) => __builder =>
+    {
+        var z = Data != null && Data.TryGetValue(id, out var v) ? v : null;
+        // La cara se pinta como carne: lo cubierto se dibuja encima (FaceOverlay)
+        var mat = flesh ? RealArmorMaterial.None : z?.Material ?? RealArmorMaterial.None;
+        <path d="@d" fill="url(#pat-@mat)" class="bm-part @(Selected == id ? "sel" : "")"
+              @onclick="() => OnSelect.InvokeAsync(id)">
+            <title>@(z == null ? id : $"{z.Label}: {Zones.Mat(z.Material)} {z.Armor:F0}")</title>
+        </path>
+    };
+
+    // Forma de la cara: dibujo aproximado a partir del % cubierto (RCM solo guarda el %).
+    private RenderFragment FaceOverlay() => __builder =>
+    {
+        string helm = $"url(#pat-{HelmMaterial})", bevor = $"url(#pat-{BevorMaterial})";
+        if (FaceHelm >= 0.85f)
+        {
+            <path d="M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            <path d="M87,41 h26 v3 h-26 z" fill="#111" pointer-events="none" />
+        }
+        else if (FaceHelm >= 0.15f)
+        {
+            <path d="M83,34 h8 v28 h-8 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            <path d="M109,34 h8 v28 h-8 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            <path d="M97,24 h6 v32 h-6 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            if (FaceHelm >= 0.45f)
+            {
+                <path d="M84,56 h32 v6 q-16,10 -32,0 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            }
+        }
+        else if (FaceHelm > 0.10f)
+        {
+            <path d="M97,24 h6 v32 h-6 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+        }
+        else if (FaceHelm > 0f)
+        {
+            <path d="M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0" fill="none" stroke="@helm" stroke-width="4" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+        }
+        if (FaceBevor > 0f)
+        {
+            <path d="M84,55 h32 v7 q-16,10 -32,0 z" fill="@bevor" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+        }
+    };
+
+    public static string Color(RealArmorMaterial m) => m switch
+    {
+        RealArmorMaterial.Cloth => "#d8cdb8",
+        RealArmorMaterial.Gambeson => "#c9b07a",
+        RealArmorMaterial.LeatherLight => "#9a6a3c",
+        RealArmorMaterial.LeatherHeavy => "#6e4423",
+        RealArmorMaterial.Mail => "#a9b1b8",
+        RealArmorMaterial.MailPadded => "#86939a",
+        RealArmorMaterial.Scale => "#b8953f",
+        RealArmorMaterial.Lamellar => "#c98f3a",
+        RealArmorMaterial.PlateThin => "#9cc0dc",
+        RealArmorMaterial.PlateMedium => "#6d97bd",
+        RealArmorMaterial.PlateThick => "#4a74a0",
+        _ => "#d9a98c"
+    };
+}

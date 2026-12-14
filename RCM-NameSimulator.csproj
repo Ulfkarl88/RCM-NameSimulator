@@ -11,6 +11,13 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="9.0.23" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- Tools/ = herramientas aparte (comprobador), no forman parte de la web -->
+  <ItemGroup>
+    <Compile Remove="Tools\**" />
+    <Content Remove="Tools\**" />
+    <None Remove="Tools\**" />
+  </ItemGroup>
+
   <!-- Codigo del mod, SOLO LECTURA: se compila desde su carpeta, nunca se modifica.
        Asi la pagina usa exactamente el mismo clasificador que el juego. -->
   <ItemGroup>

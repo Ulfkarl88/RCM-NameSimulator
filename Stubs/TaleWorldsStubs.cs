@@ -151,6 +151,21 @@ namespace TaleWorlds.MountAndBlade
 {
     using TaleWorlds.Core;
 
+    // Mismos valores que el juego (TaleWorlds.MountAndBlade.dll, verificado con ilspycmd).
+    public enum BoneBodyPartType : sbyte
+    {
+        None = -1,
+        Head = 0,
+        Neck = 1,
+        Chest = 2,
+        Abdomen = 3,
+        ShoulderLeft = 4,
+        ShoulderRight = 5,
+        ArmLeft = 6,
+        ArmRight = 7,
+        Legs = 8
+    }
+
     // Solo para compilar: la pagina nunca crea agentes.
     public class Agent
     {
