@@ -155,7 +155,7 @@
         else if (t == 0.1f)
         {
             // 10% solo sale de "mail"/"coif": malla alrededor de la cara
-            <path d="@faceOval" fill="none" stroke="url(#pat-Mail)" stroke-width="5" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            <path d="@faceOval" fill="none" style="stroke:url(#pat-Mail);stroke-width:5" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
         }
         if (FaceBevor > 0f)
         {
