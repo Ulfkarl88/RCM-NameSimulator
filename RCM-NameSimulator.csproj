@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="9.0.23" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="9.0.23" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Codigo del mod, SOLO LECTURA: se compila desde su carpeta, nunca se modifica.
+       Asi la pagina usa exactamente el mismo clasificador que el juego. -->
+  <ItemGroup>
+    <Compile Include="..\RealisticCombatMod\Materialclassifier.cs" Link="RcmLinked\Materialclassifier.cs" />
+    <Compile Include="..\RealisticCombatMod\Armortypes.cs" Link="RcmLinked\Armortypes.cs" />
+    <Compile Include="..\RealisticCombatMod\Rcmconfig.cs" Link="RcmLinked\Rcmconfig.cs" />
+  </ItemGroup>
+
+</Project>

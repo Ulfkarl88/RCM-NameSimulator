@@ -1,0 +1,253 @@
+@page "/"
+@using RcmSim
+@using TaleWorlds.Core
+@inject IJSRuntime JS
+
+<PageTitle>RCM Item Name Simulator</PageTitle>
+
+<header class="top">
+    <h1>Realistic Combat Mod — Item Name Simulator</h1>
+    <p>
+        In RCM the <b>name</b> of an armor decides how it protects: words like <i>mail</i>, <i>bevor</i>,
+        <i>gambeson</i> or <i>visor</i> change the material, the layers and the covered zones.
+        Type a name and see the in-game tooltip live, computed by the same code the mod uses.
+    </p>
+</header>
+
+<main class="grid">
+    <section class="panel">
+        <h2>1. The item</h2>
+
+        <details class="paste" open>
+            <summary>Paste the item's XML (recommended)</summary>
+            <textarea rows="7" spellcheck="false" @bind="xmlPaste"
+                      placeholder="@XmlPlaceholder"></textarea>
+            <button class="btn" @onclick="ReadXml">Read XML</button>
+            @if (xmlError != null)
+            {
+                <p class="error">@xmlError</p>
+            }
+        </details>
+
+        <div class="fields">
+            <label>Item id
+                <input @bind="input.Id" @bind:event="oninput" spellcheck="false" />
+            </label>
+            @if (!string.IsNullOrEmpty(input.Id) && !Simulator.IsValidId(input.Id))
+            {
+                <p class="error">Ids may only contain letters, numbers, _ - and .</p>
+            }
+            <label>Type
+                <select @bind="input.Type">
+                    @foreach (var t in Simulator.ArmorTypes)
+                    {
+                        <option value="@t">@Simulator.TypeLabel(t)</option>
+                    }
+                </select>
+            </label>
+            <label>material_type (from the XML)
+                <select @bind="input.Material">
+                    @foreach (var m in Enum.GetValues<ArmorComponent.ArmorMaterialTypes>())
+                    {
+                        <option value="@m">@m</option>
+                    }
+                </select>
+            </label>
+            @if (input.Type == ItemObject.ItemTypeEnum.HandArmor)
+            {
+                <label class="check">
+                    <input type="checkbox" @bind="input.CoversHands" /> covers_hands="true"
+                </label>
+            }
+            <details>
+                <summary>XML armor values</summary>
+                <p class="note">RCM ignores these numbers for protection. They are only used to spot sleeveless rigid armor (arm value much lower than body).</p>
+                <div class="nums">
+                    <label>head_armor <input type="number" @bind="input.HeadArmor" /></label>
+                    <label>body_armor <input type="number" @bind="input.BodyArmor" /></label>
+                    <label>arm_armor <input type="number" @bind="input.ArmArmor" /></label>
+                    <label>leg_armor <input type="number" @bind="input.LegArmor" /></label>
+                </div>
+            </details>
+        </div>
+
+        <h2>2. The name</h2>
+        <div class="fields">
+            <label>Current name
+                <input @bind="currentName" @bind:event="oninput" />
+            </label>
+            <label>Proposed name
+                <input class="big" @bind="input.Name" @bind:event="oninput" />
+            </label>
+        </div>
+
+        <h3>What each word does</h3>
+        <p class="note">Click a word. Green = more protection, red = less, blue = changes material or type, grey = no effect, dashed = also in the id/name.</p>
+        <div class="chips">
+            @for (int i = 0; i < effects.Count; i++)
+            {
+                int idx = i;
+                var e = effects[i];
+                @if (i == firstIdIndex)
+                {
+                    <span class="chip-sep">id:</span>
+                }
+                <button class="chip @ChipClass(e) @(e.AlsoInOther && e.Changes.Count == 0 ? "twin" : "") @(selected == idx ? "sel" : "")" @onclick="() => selected = selected == idx ? -1 : idx">@e.Word</button>
+            }
+        </div>
+        @if (selected >= 0 && selected < effects.Count)
+        {
+            var e = effects[selected];
+            <div class="effect">
+                <b>"@e.Word"</b> @(e.FromId ? "(from the id)" : "")
+                @if (e.Changes.Count == 0 && e.AlsoInOther)
+                {
+                    <p>No visible effect here because the @(e.FromId ? "name" : "id") also contains "@e.Word". RCM reads the name and the id together, so the word may still matter.</p>
+                }
+                else if (e.Changes.Count == 0)
+                {
+                    <p>Removing only this word changes nothing. Either it is purely descriptive, or another word already does the same thing (e.g. "mail" and "aventail" both add mail).</p>
+                }
+                else
+                {
+                    <ul>
+                        @foreach (var c in e.Changes)
+                        {
+                            <li class="@DirClass(c.Direction)">@c.Label: without it <b>@c.Before</b> → with it <b>@c.After</b></li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>3. In-game tooltip</h2>
+        <div class="cards">
+            <div>
+                <div class="card-caption">Current name</div>
+                <TooltipCard Name="@currentName" Lines="@currentLines" />
+            </div>
+            <div>
+                <div class="card-caption">Proposed name</div>
+                <TooltipCard Name="@input.Name" Lines="@proposedLines" />
+            </div>
+        </div>
+
+        <h3>What changes with the new name</h3>
+        @if (changes.Count == 0)
+        {
+            <p class="note">Nothing: both names give the same protection.</p>
+        }
+        else
+        {
+            <ul class="changes">
+                @foreach (var c in changes)
+                {
+                    <li class="@DirClass(c.Direction)">@c.Label: <b>@c.Before</b> → <b>@c.After</b></li>
+                }
+            </ul>
+        }
+
+        <h3>Combat details (proposed name)</h3>
+        <p class="note">Values the combat uses that the tooltip does not show.</p>
+        <table class="facts">
+            @foreach (var f in proposedFacts)
+            {
+                <tr><td>@f.Label</td><td>@f.Text</td></tr>
+            }
+        </table>
+
+        <h2>4. Renamer template</h2>
+        @if (!Simulator.IsValidId(input.Id))
+        {
+            <p class="note">Enter a valid item id to get the template.</p>
+        }
+        else
+        {
+            <pre class="xslt">@xslt</pre>
+            <button class="btn" @onclick="CopyXslt">@(copiedText == xslt ? "Copied!" : "Copy")</button>
+        }
+    </section>
+</main>
+
+<footer>
+    Numbers use RCM's default config. The id counts too: its words are read like the name's,
+    and it seeds a small fixed random variation, so always use the item's real id.
+</footer>
+
+@code {
+    private ItemInput input = new()
+    {
+        Id = "example_mail_hauberk",
+        Name = "Reinforced Mail Hauberk over Gambeson",
+        Type = ItemObject.ItemTypeEnum.BodyArmor,
+        Material = ArmorComponent.ArmorMaterialTypes.Chainmail,
+        BodyArmor = 40, ArmArmor = 15, LegArmor = 10
+    };
+    private string currentName = "Mail Hauberk";
+    private const string XmlPlaceholder =
+        "<Item id=\"...\" name=\"...\" Type=\"BodyArmor\">\n  <ItemComponent>\n    <Armor body_armor=\"40\" arm_armor=\"15\" material_type=\"Chainmail\" />\n  </ItemComponent>\n</Item>";
+    private string xmlPaste = "";
+    private string xmlError;
+    private int selected = -1;
+    private string copiedText;
+
+    private List<TooltipLine> currentLines = new(), proposedLines = new();
+    private List<Fact> proposedFacts = new();
+    private List<FactChange> changes = new();
+    private List<WordEffect> effects = new();
+    private int firstIdIndex = -1;
+    private string xslt = "";
+
+    protected override void OnInitialized() => Recompute();
+
+    // Se recalcula antes de cada redibujado (cada tecla, cada cambio de campo).
+    protected override bool ShouldRender()
+    {
+        Recompute();
+        return true;
+    }
+
+    private void Recompute()
+    {
+        var current = input.Clone();
+        current.Name = currentName;
+        var pc = Simulator.Classify(current);
+        var pp = Simulator.Classify(input);
+        currentLines = Simulator.Tooltip(current, pc);
+        proposedLines = Simulator.Tooltip(input, pp);
+        proposedFacts = Simulator.Facts(input, pp);
+        changes = Simulator.Diff(Simulator.Facts(current, pc), proposedFacts);
+        effects = Simulator.WordEffects(input);
+        firstIdIndex = effects.FindIndex(e => e.FromId);
+        if (selected >= effects.Count) selected = -1;
+        xslt = Simulator.XsltTemplate(input.Id, input.Name);
+    }
+
+    private void ReadXml()
+    {
+        var parsed = Simulator.ParseItemXml(xmlPaste ?? "", out xmlError);
+        if (parsed == null) return;
+        input = parsed;
+        currentName = parsed.Name;
+        selected = -1;
+    }
+
+    private async Task CopyXslt()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", xslt);
+        copiedText = xslt;
+    }
+
+    private static string DirClass(int dir) => dir > 0 ? "up" : dir < 0 ? "down" : "neutral";
+
+    private static string ChipClass(WordEffect e)
+    {
+        if (e.Changes.Count == 0) return "none";
+        bool up = e.Changes.Any(c => c.Direction > 0), down = e.Changes.Any(c => c.Direction < 0);
+        if (up && !down) return "up";
+        if (down && !up) return "down";
+        return "mixed";
+    }
+}

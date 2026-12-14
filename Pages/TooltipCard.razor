@@ -1,0 +1,17 @@
+@using RcmSim
+
+<div class="tooltip">
+    <div class="tt-name">@(string.IsNullOrWhiteSpace(Name) ? "(no name)" : Name)</div>
+    @foreach (var l in Lines)
+    {
+        <div class="tt-line">
+            <span class="tt-label">@l.Label</span>
+            <span class="tt-value">@l.Value @if (l.Hint != null) {<span class="tt-hint">@l.Hint</span>}</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Name { get; set; }
+    [Parameter] public List<TooltipLine> Lines { get; set; } = new();
+}
