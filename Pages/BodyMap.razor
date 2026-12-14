@@ -35,6 +35,8 @@
         @Part("head", "M74,40 a26,32 0 1,0 52,0 a26,32 0 1,0 -52,0")
         @Part("face", "M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0", flesh: true)
         @FaceOverlay()
+        <text x="130" y="30" class="bm-pct">@FacePct</text>
+        <text x="130" y="40" class="bm-pct-sub">face</text>
         @Part("neck", "M90,70 h20 v20 h-20 z")
         @Part("chest", "M76,90 L124,90 L122,158 L78,158 Z")
         @Part("belly", "M78,158 L122,158 L120,205 L80,205 Z")
@@ -107,37 +109,63 @@
         </path>
     };
 
-    // Forma de la cara: dibujo aproximado a partir del % cubierto (RCM solo guarda el %).
+    // Forma de la cara segun el NIVEL exacto que da el clasificador (BuildHelmetProfile):
+    // 0.1 cofia de malla, 0.2 carrilleras, 0.3 nasal, 0.4 nasal + carrilleras,
+    // 0.5 cara en T / anteojeras / medio visor, 0.9 visera o casco cerrado.
+    // Otros valores (mods futuros) usan el nivel mas cercano. Bevor (capa) = boca y barbilla.
+    // Total con bevor, tope 90% (igual que el combate)
+    private string FacePct => (Math.Min(FaceHelm + FaceBevor, 0.9f) * 100f).ToString("F0") + "%";
+
+    private static readonly float[] Tiers = { 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.9f };
+
     private RenderFragment FaceOverlay() => __builder =>
     {
         string helm = $"url(#pat-{HelmMaterial})", bevor = $"url(#pat-{BevorMaterial})";
-        if (FaceHelm >= 0.85f)
+        const string nasal = "M97,24 h6 v32 h-6 z";
+        const string cheekL = "M83,36 h8 v26 h-8 z", cheekR = "M109,36 h8 v26 h-8 z";
+        const string faceOval = "M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0";
+        float t = FaceHelm <= 0f ? 0f : Tiers.OrderBy(x => Math.Abs(x - FaceHelm)).First();
+
+        if (t == 0.9f)
         {
-            <path d="M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            @Face(faceOval, helm)
             <path d="M87,41 h26 v3 h-26 z" fill="#111" pointer-events="none" />
         }
-        else if (FaceHelm >= 0.15f)
+        else if (t == 0.5f)
         {
-            <path d="M83,34 h8 v28 h-8 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
-            <path d="M109,34 h8 v28 h-8 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
-            <path d="M97,24 h6 v32 h-6 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
-            if (FaceHelm >= 0.45f)
-            {
-                <path d="M84,56 h32 v6 q-16,10 -32,0 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
-            }
+            // Cara en T / anteojeras: frente, ojos y nariz rodeados, mejillas; boca libre
+            @Face("M83,30 h34 v8 h-34 z", helm)
+            @Face("M83,38 h8 v22 h-8 z", helm)
+            @Face("M109,38 h8 v22 h-8 z", helm)
+            @Face("M91,46 h18 v4 h-18 z", helm)
+            @Face(nasal, helm)
         }
-        else if (FaceHelm > 0.10f)
+        else if (t == 0.4f)
         {
-            <path d="M97,24 h6 v32 h-6 z" fill="@helm" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            @Face(cheekL, helm) @Face(cheekR, helm) @Face(nasal, helm)
         }
-        else if (FaceHelm > 0f)
+        else if (t == 0.3f)
         {
-            <path d="M83,47 a17,21 0 1,0 34,0 a17,21 0 1,0 -34,0" fill="none" stroke="@helm" stroke-width="4" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            @Face(nasal, helm)
+        }
+        else if (t == 0.2f)
+        {
+            @Face(cheekL, helm) @Face(cheekR, helm)
+        }
+        else if (t == 0.1f)
+        {
+            // 10% solo sale de "mail"/"coif": malla alrededor de la cara
+            <path d="@faceOval" fill="none" stroke="url(#pat-Mail)" stroke-width="5" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
         }
         if (FaceBevor > 0f)
         {
-            <path d="M84,55 h32 v7 q-16,10 -32,0 z" fill="@bevor" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
+            @Face("M84,55 h32 v7 q-16,10 -32,0 z", bevor)
         }
+    };
+
+    private RenderFragment Face(string d, string fill) => __builder =>
+    {
+        <path d="@d" fill="@fill" class="bm-face" @onclick='() => OnSelect.InvokeAsync("face")' />
     };
 
     public static string Color(RealArmorMaterial m) => m switch

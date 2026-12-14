@@ -221,3 +221,5 @@ footer { max-width: 1200px; margin: 0 auto; padding: 8px 20px 32px; color: var(-
 .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 1px solid #000; }
 .facts tr { cursor: pointer; }
 .facts tr.rowsel td { background: #2c241b; }
+.bm-pct { fill: var(--gold); font-size: 11px; font-weight: bold; }
+.bm-pct-sub { fill: var(--muted); font-size: 8px; }
