@@ -129,6 +129,43 @@
                 }
             </div>
         }
+
+        <h3>Find words</h3>
+        <p class="note">What do you want this item to be? Every word below was tested on this item with the mod's own code. Click one to add it to the proposed name.</p>
+        <div class="find-row">
+            <input placeholder="Search: hardened, neck, mail, face..." @bind="goalFilter" @bind:event="oninput" />
+            <button class="btn" @onclick="RunSuggest">@(goals == null ? "Show suggestions" : "Refresh")</button>
+        </div>
+        @if (goals != null)
+        {
+            @if (suggestedFor != SuggestKey)
+            {
+                <p class="note">The item changed: press Refresh.</p>
+            }
+            var shown = goals.Where(MatchesFilter).ToList();
+            @if (shown.Count == 0)
+            {
+                <p class="note">Nothing found. The material also depends on material_type in the XML: some results (e.g. plate) need it set first.</p>
+            }
+            <div class="goals">
+                @foreach (var g in shown)
+                {
+                    <div class="goal">
+                        <div class="goal-head">@g.Label → <b>@g.Target</b></div>
+                        <div class="chips">
+                            @foreach (var w in g.Words.Take(showAll.Contains(g) ? 999 : 10))
+                            {
+                                <button class="chip up" @onclick="() => AddWord(w.Word)">@w.Word@(w.Value != null ? $" ({w.Value})" : "")</button>
+                            }
+                            @if (g.Words.Count > 10 && !showAll.Contains(g))
+                            {
+                                <button class="chip none" @onclick="() => showAll.Add(g)">+@(g.Words.Count - 10) more</button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
     </section>
 
     <section class="panel">
@@ -247,6 +284,34 @@
         input = parsed;
         currentName = parsed.Name;
         selected = -1;
+    }
+
+    // --- Buscador de palabras ---
+    private List<Simulator.Goal> goals;
+    private string goalFilter = "";
+    private string suggestedFor;
+    private readonly HashSet<Simulator.Goal> showAll = new();
+    private string SuggestKey => $"{input.Type}|{input.Material}|{input.Id}|{input.Name}|{input.CoversHands}|{input.ArmArmor}|{input.BodyArmor}";
+
+    private void RunSuggest()
+    {
+        goals = Simulator.Suggest(input);
+        suggestedFor = SuggestKey;
+        showAll.Clear();
+    }
+
+    private bool MatchesFilter(Simulator.Goal g)
+    {
+        var f = (goalFilter ?? "").Trim().ToLowerInvariant();
+        if (f.Length == 0) return true;
+        return g.Label.ToLowerInvariant().Contains(f) || g.Target.ToLowerInvariant().Contains(f)
+            || g.Words.Any(w => w.Word.Contains(f));
+    }
+
+    private void AddWord(string word)
+    {
+        input.Name = Simulator.PlaceWord(input.Name, word);
+        RunSuggest();
     }
 
     private void TryOnKit()

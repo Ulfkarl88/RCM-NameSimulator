@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, "..", "RealisticCombatMod", "Patches", "Damagepatch.cs")
 OUT = os.path.join(ROOT, "Sim", "RcmFromDamagepatch.cs")
+CLASSIFIER = os.path.join(ROOT, "..", "RealisticCombatMod", "Materialclassifier.cs")
+OUT_WORDS = os.path.join(ROOT, "Sim", "RcmKeywords.cs")
 
 # Funciones que usa la web (tooltip + dibujo de zonas)
 MEMBERS = [
@@ -83,6 +85,28 @@ def main():
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(header + body + footer))
     print(f"OK: {len(MEMBERS)} funciones copiadas a {os.path.relpath(OUT, ROOT)}")
+    write_keywords()
+
+
+def write_keywords():
+    """Palabras candidatas para el buscador: todos los textos en minusculas que aparecen
+    en Materialclassifier.cs. La web PRUEBA cada una con el clasificador real, asi que
+    una palabra que no sirva simplemente no aparece como sugerencia."""
+    with io.open(CLASSIFIER, encoding="utf-8-sig") as f:
+        lits = re.findall(r'"([^"\\]*)"', f.read())
+    words = sorted({w for w in lits if re.fullmatch(r"[a-z][a-z \-']{2,}", w)})
+    lines = [
+        "// GENERADO por Tools/sync_from_mod.py desde Materialclassifier.cs — NO EDITAR A MANO.",
+        "namespace RcmSim",
+        "{",
+        "    public static class RcmKeywords",
+        "    {",
+        "        public static readonly string[] All =",
+        "        {",
+    ] + [f'            "{w}",' for w in words] + ["        };", "    }", "}", ""]
+    with io.open(OUT_WORDS, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines))
+    print(f"OK: {len(words)} palabras clave en {os.path.relpath(OUT_WORDS, ROOT)}")
 
 
 if __name__ == "__main__":

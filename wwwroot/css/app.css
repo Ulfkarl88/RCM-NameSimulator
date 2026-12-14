@@ -223,3 +223,13 @@ footer { max-width: 1200px; margin: 0 auto; padding: 8px 20px 32px; color: var(-
 .facts tr.rowsel td { background: #2c241b; }
 .bm-pct { fill: var(--gold); font-size: 11px; font-weight: bold; }
 .bm-pct-sub { fill: var(--muted); font-size: 8px; }
+
+/* ===== Buscador de palabras ===== */
+.find-row { display: flex; gap: 8px; align-items: center; }
+.find-row input { flex: 1; }
+.find-row .btn { margin-top: 0; }
+.goals { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
+.goal { background: #1b1611; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.goal-head { font-size: 0.9em; margin-bottom: 4px; color: var(--muted); }
+.goal-head b { color: var(--text); }
+.goal .chip { font-size: 0.85em; padding: 2px 10px; }

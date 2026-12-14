@@ -408,6 +408,12 @@ namespace RcmSim
         private static List<FactChange> EffectOf(List<Fact> withWord, Func<string, ItemInput> replace, ItemInput input)
         {
             var samples = Fillers.Select(f => Facts(input, Classify(replace(f)))).ToList();
+            return Compare(withWord, samples);
+        }
+
+        /// <summary>Lo que cambia "withWord" respecto a las muestras de relleno, fuera del margen de variacion.</summary>
+        private static List<FactChange> Compare(List<Fact> withWord, List<List<Fact>> samples)
+        {
             var changes = new List<FactChange>();
             foreach (var w in withWord)
             {
@@ -435,6 +441,66 @@ namespace RcmSim
                 }
             }
             return changes;
+        }
+
+        // =================================================================
+        // BUSCADOR DE PALABRAS
+        // Prueba cada palabra clave del clasificador (RcmKeywords, generada del codigo del
+        // mod) AÑADIDA al nombre actual, y agrupa lo que consigue. Todo se calcula con el
+        // clasificador real: si una palabra aparece, es porque de verdad lo hace.
+        // =================================================================
+
+        public record Suggestion(string Word, string Value);
+        public record Goal(string Label, string Target, List<Suggestion> Words);
+
+        /// <summary>
+        /// Donde va una palabra nueva en el nombre: "over ..."/"with ..." al final, el resto
+        /// delante (adjetivos: "Boiled Leather Gloves"). Suggest prueba cada palabra en esta
+        /// misma posicion, asi la sugerencia mostrada es exactamente lo que pasa al pulsarla.
+        /// </summary>
+        public static string PlaceWord(string name, string word)
+        {
+            name = (name ?? "").Trim();
+            var nice = string.Join(" ", word.Split(' ').Select(p => p.Length > 0 ? char.ToUpperInvariant(p[0]) + p[1..] : p));
+            bool atEnd = word.StartsWith("over ") || word.StartsWith("with ") || word.StartsWith("and ");
+            return (atEnd ? name + " " + nice : nice + " " + name).Trim();
+        }
+
+        public static List<Goal> Suggest(ItemInput input)
+        {
+            ItemInput With(string extra)
+            {
+                var c = input.Clone();
+                c.Name = PlaceWord(input.Name, extra);
+                return c;
+            }
+            var samples = Fillers.Select(f => Facts(input, Classify(With(f)))).ToList();
+            var current = (input.Name ?? "").ToLowerInvariant();
+            var goals = new Dictionary<string, Goal>();
+
+            foreach (var word in RcmKeywords.All)
+            {
+                if (current.Contains(word)) continue; // ya esta en el nombre
+                var changes = Compare(Facts(input, Classify(With(word))), samples);
+                foreach (var c in changes)
+                {
+                    // Texto y porcentajes: objetivo = valor final. Numeros: mas / menos.
+                    bool byValue = !c.After.Any(char.IsDigit) || c.After.EndsWith("%");
+                    string target = byValue ? c.After : (c.Direction > 0 ? "more" : "less");
+                    string key = c.Label + "|" + target;
+                    if (!goals.TryGetValue(key, out var g))
+                        goals[key] = g = new Goal(c.Label, target, new List<Suggestion>());
+                    g.Words.Add(new Suggestion(word, byValue ? null : c.After));
+                }
+            }
+            foreach (var g in goals.Values)
+            {
+                // Frases que solo funcionan por contener otra palabra de la lista sobran
+                // ("heavy plate" ya funciona por "heavy").
+                g.Words.RemoveAll(w => g.Words.Any(o => o != w && o.Word.Length < w.Word.Length && w.Word.Contains(o.Word)));
+                g.Words.Sort((a, b) => a.Word.Length.CompareTo(b.Word.Length));
+            }
+            return goals.Values.OrderBy(g => g.Label).ThenBy(g => g.Target).ToList();
         }
 
         // =================================================================
